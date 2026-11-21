@@ -1,0 +1,39 @@
+{
+    "name": "atatusoft/cli-bootstrap",
+    "description": "Dependency-scoped Composer startup for command-line tools.",
+    "type": "library",
+    "keywords": [
+        "composer",
+        "cli",
+        "autoload",
+        "bootstrap",
+        "isolation"
+    ],
+    "homepage": "https://github.com/atatusoft-ltd/cli-bootstrap",
+    "license": "Apache-2.0",
+    "authors": [
+        {
+            "name": "Andrew Masiye",
+            "email": "amasiye313@gmail.com"
+        }
+    ],
+    "support": {
+        "issues": "https://github.com/atatusoft-ltd/cli-bootstrap/issues",
+        "source": "https://github.com/atatusoft-ltd/cli-bootstrap"
+    },
+    "require": {
+        "php": "^8.4",
+        "composer-runtime-api": "^2.2",
+        "composer/semver": "^3.4"
+    },
+    "autoload": {
+        "psr-4": {"Atatusoft\\CliBootstrap\\": "src/"}
+    },
+    "require-dev": {
+        "phpunit/phpunit": "^13.3",
+        "symfony/process": "^8.1"
+    },
+    "scripts": {
+        "test": "php -d memory_limit=256M vendor/bin/phpunit --do-not-record-test-run-history tests"
+    }
+}
