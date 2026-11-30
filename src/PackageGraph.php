@@ -226,8 +226,15 @@ final class PackageGraph
         }
         $source = $package['source'] ?? null;
         $dist = $package['dist'] ?? null;
-        $reference = is_array($source) ? ($source['reference'] ?? null) : null;
-        if ($reference === null && is_array($dist)) $reference = $dist['reference'] ?? null;
+        $sourceReference = is_array($source) ? ($source['reference'] ?? null) : null;
+        $distReference = is_array($dist) ? ($dist['reference'] ?? null) : null;
+        // Match Composer's installed.php reference selection for source and dist installs.
+        $reference = match ($package['installation-source'] ?? null) {
+            'source' => $sourceReference,
+            'dist' => $distReference,
+            default => null,
+        };
+        $reference ??= ($sourceReference ?: $distReference) ?: null;
         if (is_string($reference) && $reference !== $record['reference']) {
             throw new \RuntimeException('Installed version metadata disagrees with the package reference: ' . $name);
         }

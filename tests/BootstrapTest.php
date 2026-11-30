@@ -325,6 +325,36 @@ PHP;
         yield 'changed package reference' => ['reference', 'Installed version metadata disagrees with the package reference'];
     }
 
+    #[DataProvider('installedPackageReferenceCases')]
+    public function testPackageReferenceMatchesComposerInstallationSource(?string $installationSource, string $sourceReference,
+        string $installedReference, bool $valid): void
+    {
+        $package = ['name' => 'example/runtime', 'source' => ['reference' => $sourceReference],
+            'dist' => ['reference' => 'archive-reference']];
+        if ($installationSource !== null) $package['installation-source'] = $installationSource;
+        [$tool, $vendor] = $this->createGraph([$package], ['example/runtime' => '^1']);
+        $file = $vendor . '/composer/installed.php';
+        $snapshot = MetadataReader::read($file);
+        $snapshot['versions']['example/runtime']['reference'] = $installedReference;
+        file_put_contents($file, '<?php return ' . var_export($snapshot, true) . ';');
+
+        if (!$valid) {
+            $this->expectException(RuntimeException::class);
+            $this->expectExceptionMessage('Installed version metadata disagrees with the package reference');
+        }
+        self::assertContains('example/runtime', PackageGraph::read($tool, $vendor)->selected);
+    }
+
+    public static function installedPackageReferenceCases(): iterable
+    {
+        yield 'dist install with an empty source reference' => ['dist', '', 'archive-reference', true];
+        yield 'dist install with different valid references' => ['dist', 'checkout-reference', 'archive-reference', true];
+        yield 'source install' => ['source', 'checkout-reference', 'checkout-reference', true];
+        yield 'no install mode and an empty source reference' => [null, '', 'archive-reference', true];
+        yield 'dist mismatch' => ['dist', 'checkout-reference', 'checkout-reference', false];
+        yield 'source mismatch' => ['source', 'checkout-reference', 'archive-reference', false];
+    }
+
     public function testOptimizedNamespaceEntriesMustMatchTheirDeclaredRule(): void
     {
         mkdir($this->temporary . '/src', 0700);

@@ -36,9 +36,10 @@ excluded. Composer's class loader handles PSR-4, PSR-0 and generated classmaps.
 Declared dependency startup files keep their Composer-generated order.
 Installed version information remains available to the tool.
 
-For an installed tool, its recorded location, version and source reference must
-agree before its runtime dependencies are read from its manifest. Dependency
-versions, provider ranges and `self.version` replacements are checked, and
+For an installed tool, its recorded location, version and installation reference
+must agree before its runtime dependencies are read from its manifest.
+Reference checks follow Composer's selection for source and distribution
+installations. Dependency versions, provider ranges and `self.version` replacements are checked, and
 platform requirements are verified against the running PHP. A missing or
 ambiguous provider fails explicitly.
 
